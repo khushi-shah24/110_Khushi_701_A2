@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - Admin Site</title>
+</head>
+<body>
+    <h1>⚙️ Shopping Cart - Admin Site</h1>
+    <p><a href="/">Go to User Site</a></p>
+    
+    <!-- Category Management -->
+    <div id="category-management">
+        <h2>Category Management</h2>
+        
+        <h3>Add New Category</h3>
+        <form id="category-form">
+            <input type="text" id="category-name" placeholder="Category Name" required>
+            <select id="parent-category">
+                <option value="">Main Category</option>
+            </select>
+            <button type="submit">Add Category</button>
+        </form>
+        
+        <h3>Existing Categories</h3>
+        <div id="category-list"></div>
+    </div>
+    
+    <hr>
+    
+    <!-- Product Management -->
+    <div id="product-management">
+        <h2>Product Management</h2>
+        
+        <h3>Add New Product</h3>
+        <form id="product-form">
+            <input type="text" id="product-name" placeholder="Product Name" required>
+            <input type="number" id="product-price" placeholder="Price" step="0.01" required>
+            <input type="number" id="product-stock" placeholder="Stock" required>
+            <select id="product-category" required>
+                <option value="">Select Category</option>
+            </select>
+            <button type="submit">Add Product</button>
+        </form>
+        
+        <h3>Existing Products</h3>
+        <div id="product-list"></div>
+    </div>
+
+    <script>
+        let allCategories = [];
+        let allProducts = [];
+
+        // Load initial data
+        async function loadData() {
+            try {
+                const [categoriesRes, productsRes] = await Promise.all([
+                    fetch('/api/categories'),
+                    fetch('/api/products')
+                ]);
+                
+                allCategories = await categoriesRes.json();
+                allProducts = await productsRes.json();
+                
+                displayCategories();
+                displayProducts();
+                populateDropdowns();
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        function populateDropdowns() {
+            // Populate parent category dropdown
+            const parentSelect = document.getElementById('parent-category');
+            const mainCategories = allCategories.filter(cat => cat.parentId === null);
+            
+            parentSelect.innerHTML = '<option value="">Main Category</option>' +
+                mainCategories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('');
+            
+            // Populate product category dropdown (only subcategories)
+            const productCategorySelect = document.getElementById('product-category');
+            const subCategories = allCategories.filter(cat => cat.parentId !== null);
+            
+            productCategorySelect.innerHTML = '<option value="">Select Category</option>' +
+                subCategories.map(cat => {
+                    const parent = allCategories.find(p => p.id === cat.parentId);
+                    return `<option value="${cat.id}">${parent.name} > ${cat.name}</option>`;
+                }).join('');
+        }
+
+        function displayCategories() {
+            const container = document.getElementById('category-list');
+            const mainCategories = allCategories.filter(cat => cat.parentId === null);
+            
+            container.innerHTML = mainCategories.map(mainCat => {
+                const subCats = allCategories.filter(cat => cat.parentId === mainCat.id);
+                return `
+                    <div style="border: 1px solid #ccc; margin: 10px; padding: 10px;">
+                        <h4>${mainCat.name} (Main Category)</h4>
+                        <div style="margin-left: 20px;">
+                            ${subCats.map(sub => `
+                                <p>└── ${sub.name}</p>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function displayProducts() {
+            const container = document.getElementById('product-list');
+            
+            container.innerHTML = allProducts.map(product => {
+                const category = allCategories.find(cat => cat.id === product.categoryId);
+                const parentCategory = category ? allCategories.find(p => p.id === category.parentId) : null;
+                const categoryPath = parentCategory ? `${parentCategory.name} > ${category.name}` : (category ? category.name : 'Unknown');
+                
+                return `
+                    <div style="border: 1px solid #ccc; margin: 10px; padding: 10px;">
+                        <h4>${product.name}</h4>
+                        <p>Price: $${product.price}</p>
+                        <p>Stock: ${product.stock}</p>
+                        <p>Category: ${categoryPath}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Add category
+        document.getElementById('category-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('category-name').value;
+            const parentId = document.getElementById('parent-category').value || null;
+            
+            try {
+                const response = await fetch('/api/categories', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, parentId: parentId ? parseInt(parentId) : null })
+                });
+                
+                const newCategory = await response.json();
+                allCategories.push(newCategory);
+                
+                displayCategories();
+                populateDropdowns();
+                document.getElementById('category-form').reset();
+                alert('Category added successfully!');
+            } catch (error) {
+                console.error('Error adding category:', error);
+            }
+        });
+
+        // Add product
+        document.getElementById('product-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('product-name').value;
+            const price = document.getElementById('product-price').value;
+            const stock = document.getElementById('product-stock').value;
+            const categoryId = document.getElementById('product-category').value;
+            
+            try {
+                const response = await fetch('/api/products', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, price, stock, categoryId: parseInt(categoryId) })
+                });
+                
+                const newProduct = await response.json();
+                allProducts.push(newProduct);
+                
+                displayProducts();
+                document.getElementById('product-form').reset();
+                alert('Product added successfully!');
+            } catch (error) {
+                console.error('Error adding product:', error);
+            }
+        });
+
+        // Load data when page loads
+        loadData();
+    </script>
+</body>
+</html>

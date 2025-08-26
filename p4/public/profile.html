@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Profile</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; }
+        .nav { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .nav a { margin-right: 15px; text-decoration: none; color: #007bff; }
+        .nav a:hover { text-decoration: underline; }
+        .profile-card { background: #f5f5f5; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+        .profile-item { margin-bottom: 10px; }
+        .profile-item strong { display: inline-block; width: 150px; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <a href="/profile">Profile</a>
+        <a href="/leave">Leave Application</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+
+    <h2>Employee Profile</h2>
+    <div id="profileData"></div>
+
+    <script>
+        async function loadProfile() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/profile', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const profile = await response.json();
+                    document.getElementById('profileData').innerHTML = `
+                        <div class="profile-card">
+                            <h3>Personal Information</h3>
+                            <div class="profile-item"><strong>Employee ID:</strong> ${profile.empid}</div>
+                            <div class="profile-item"><strong>Name:</strong> ${profile.name}</div>
+                            <div class="profile-item"><strong>Email:</strong> ${profile.email}</div>
+                            <div class="profile-item"><strong>Joined:</strong> ${new Date(profile.createdAt).toLocaleDateString()}</div>
+                        </div>
+                        <div class="profile-card">
+                            <h3>Salary Information</h3>
+                            <div class="profile-item"><strong>Base Salary:</strong> ₹${profile.baseSalary || 0}</div>
+                            <div class="profile-item"><strong>Allowance:</strong> ₹${profile.allowance || 0}</div>
+                            <div class="profile-item"><strong>Deductions:</strong> ₹${profile.deductions || 0}</div>
+                            <div class="profile-item"><strong>Net Salary:</strong> ₹${profile.netSalary}</div>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('profileData').innerHTML = '<div class="error">Failed to load profile</div>';
+                }
+            } catch (error) {
+                document.getElementById('profileData').innerHTML = '<div class="error">Error loading profile</div>';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('employee');
+            window.location.href = '/';
+        }
+
+        loadProfile();
+    </script>
+</body>
+</html>

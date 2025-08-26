@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>User Registration</title>
+</head>
+<body>
+  <h2>User Registration Form</h2>
+  <form method="POST" enctype="multipart/form-data">
+    <div>
+      Username: <input type="text" name="username" value="<%= old.username || '' %>">
+      <span style="color:red"><%= errors.username || '' %></span>
+    </div>
+    <div>
+      Password: <input type="password" name="password">
+      <span style="color:red"><%= errors.password || '' %></span>
+    </div>
+    <div>
+      Confirm Password: <input type="password" name="confirm_password">
+      <span style="color:red"><%= errors.confirm_password || '' %></span>
+    </div>
+    <div>
+      Email: <input type="text" name="email" value="<%= old.email || '' %>">
+      <span style="color:red"><%= errors.email || '' %></span>
+    </div>
+    <div>
+      Gender:
+      <input type="radio" name="gender" value="Male" <%= old.gender === 'Male' ? 'checked' : '' %> > Male
+      <input type="radio" name="gender" value="Female" <%= old.gender === 'Female' ? 'checked' : '' %> > Female
+      <input type="radio" name="gender" value="Other" <%= old.gender === 'Other' ? 'checked' : '' %> > Other
+      <span style="color:red"><%= errors.gender || '' %></span>
+    </div>
+    <div>
+      Hobbies:
+      <input type="checkbox" name="hobbies" value="Music" <%= old.hobbies === 'Music' || (Array.isArray(old.hobbies) && old.hobbies.includes('Music')) ? 'checked' : '' %> > Music
+      <input type="checkbox" name="hobbies" value="Sports" <%= old.hobbies === 'Sports' || (Array.isArray(old.hobbies) && old.hobbies.includes('Sports')) ? 'checked' : '' %> > Sports
+      <input type="checkbox" name="hobbies" value="Art" <%= old.hobbies === 'Art' || (Array.isArray(old.hobbies) && old.hobbies.includes('Art')) ? 'checked' : '' %> > Art
+      <input type="checkbox" name="hobbies" value="Travel" <%= old.hobbies === 'Travel' || (Array.isArray(old.hobbies) && old.hobbies.includes('Travel')) ? 'checked' : '' %> > Travel
+      <span style="color:red"><%= errors.hobbies || '' %></span>
+    </div>
+    <div>
+      Profile Picture: <input type="file" name="profile_pic" accept="image/*">
+      <span style="color:red"><%= errors.profile_pic || '' %></span>
+    </div>
+    <div>
+      Other Pictures: <input type="file" name="other_pics" accept="image/*" multiple>
+      <span style="color:red"><%= errors.other_pics || '' %></span>
+    </div>
+    <button type="submit">Register</button>
+  </form>
+</body>
+</html>

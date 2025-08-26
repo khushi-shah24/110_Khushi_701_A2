@@ -1,0 +1,45 @@
+<html>
+    <head></head>
+    <body>
+        <form method="post" action="/register" enctype="multipart/form-data">
+            <label for="fname">User Name:</label>
+            <input type="text" id="username" name="username" value= "<%= oldData.username||'' %> "required>
+            <br>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" value="<%= oldData.email %>" required>
+            <br>
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" value="<%= oldData.password %>" required>
+            <br>
+            <label for="password">Confirm Password:</label>
+            <input type="password" id="confirm_password"  name="confirm_password" value="<%= oldData.confirm_password %>" required>
+            <br>
+            <label for="gender">Select gender</label>
+            <input type="radio" name="gender" value="male" selected > Male
+            <input type="radio" name="gender" value="female"> Female
+            <input type="radio" name="gender" value="others"> Others
+            <br>
+            <label for="hobbies">Select Hobbies</label>
+            <input type="checkbox" name="hobbies[]" value="Reading"> Reading
+            <input type="checkbox" name="hobbies[]" value="Traveling"> Traveling
+            <input type="checkbox" name="hobbies[]" value="Music"> Music
+            <input type="checkbox" name="hobbies[]" value="Dancing"> Dancing
+            <br>
+            <label for="profile_pic">Profile picture upload:</label>
+            <input type="file" id="profile_pic" name="profile_pic" required>
+            <br>
+            <label for="img_files">Other Image file upload:</label>
+            <input type="file" id="img_files" name="img_files" accept="image/*" multiple required>
+            <br>
+            <input type="submit" value="Register">
+            
+        </form>
+        <% if (errors) { %>
+            <% errors.forEach(function(error) { %>
+                <p style="color:red;"><%= error.msg %></p>
+            <% }); %>
+        <% } if(submitted) { %>
+            <h2>Registration Successful</h2>
+        <% } %>
+    </body>
+</html>

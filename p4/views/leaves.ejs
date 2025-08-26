@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Leave Management</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .nav-links a { margin-right: 15px; text-decoration: none; color: #007bff; }
+        .nav-links a:hover { text-decoration: underline; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f2f2f2; }
+        .status { padding: 5px 10px; border-radius: 3px; color: white; font-size: 12px; }
+        .status.pending { background-color: #ffc107; color: #212529; }
+        .status.approved { background-color: #28a745; }
+        .status.rejected { background-color: #dc3545; }
+        .action-buttons { display: flex; gap: 5px; }
+        .btn { padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer; font-size: 12px; }
+        .btn-approve { background-color: #28a745; color: white; }
+        .btn-reject { background-color: #dc3545; color: white; }
+        .btn:hover { opacity: 0.8; }
+    </style>
+</head>
+<body>
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/employees">View Employees</a>
+        <a href="/leaves">Leave Management</a>
+        <a href="/logout">Logout</a>
+    </div>
+    
+    <h2>Leave Management</h2>
+    
+    <% if (leaves.length === 0) { %>
+        <p>No leave applications found.</p>
+    <% } else { %>
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>EMPID</th>
+                    <th>Email</th>
+                    <th>Leave Date</th>
+                    <th>Reason</th>
+                    <th>Applied On</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% leaves.forEach(leave => { %>
+                    <tr>
+                        <td><%= leave.employeeId ? leave.employeeId.name : 'Unknown' %></td>
+                        <td><%= leave.empid %></td>
+                        <td><%= leave.employeeId ? leave.employeeId.email : 'N/A' %></td>
+                        <td><%= new Date(leave.date).toLocaleDateString() %></td>
+                        <td><%= leave.reason %></td>
+                        <td><%= new Date(leave.createdAt).toLocaleDateString() %></td>
+                        <td>
+                            <span class="status <%= leave.status %>">
+                                <%= leave.status.toUpperCase() %>
+                            </span>
+                        </td>
+                        <td>
+                            <% if (leave.status === 'pending') { %>
+                                <div class="action-buttons">
+                                    <form method="POST" action="/leaves/approve/<%= leave._id %>" style="display: inline;">
+                                        <button type="submit" class="btn btn-approve">Approve</button>
+                                    </form>
+                                    <form method="POST" action="/leaves/reject/<%= leave._id %>" style="display: inline;">
+                                        <button type="submit" class="btn btn-reject">Reject</button>
+                                    </form>
+                                </div>
+                            <% } else { %>
+                                <span style="color: #666; font-size: 12px;">No actions available</span>
+                            <% } %>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } %>
+</body>
+</html>

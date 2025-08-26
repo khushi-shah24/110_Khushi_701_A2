@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .dashboard-card { background: #f5f5f5; padding: 20px; margin: 10px; border-radius: 5px; }
+        .nav-links a { margin-right: 15px; text-decoration: none; color: #007bff; }
+        .nav-links a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <h1>Admin Dashboard</h1>
+    
+    <div class="nav-links">
+        <a href="/employees">View Employees</a>
+        <a href="/employees/add">Add Employee</a>
+        <a href="/leaves">Leave Management</a>
+        <a href="/logout">Logout</a>
+    </div>
+    
+    <div class="dashboard-card">
+        <h3>Employee Statistics</h3>
+        <p><strong>Total Employees:</strong> <%= count %></p>
+    </div>
+    
+    <div class="dashboard-card">
+        <h3>Quick Actions</h3>
+        <ul>
+            <li><a href="/employees/add">Add New Employee</a></li>
+            <li><a href="/employees">Manage Employees</a></li>
+            <li><a href="/leaves">Manage Leave Applications</a></li>
+        </ul>
+    </div>
+</body>
+</html>

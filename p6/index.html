@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free API Integration Utility</title>
+</head>
+<body>
+    <h1>Free API Integration Utility</h1>
+    <p>Demonstrating API calls from both Frontend (JavaScript) and Backend (Node.js)</p>
+    
+    <!-- Weather API -->
+    <div>
+        <h3>🌤️ Weather Info</h3>
+        <button onclick="callBackendAPI('/api/weather', 'weather-result')">Backend Call</button>
+        <button onclick="callFrontendAPI('https://api.open-meteo.com/v1/forecast?latitude=28.6139&longitude=77.2090&current_weather=true', 'weather-result', formatWeather)">Frontend Call</button>
+        <div id="weather-result">Click a button to check Delhi weather</div>
+    </div>
+    
+    <hr>
+    
+    <!-- Cat Facts API -->
+    <div>
+        <h3>🐱 Cat Facts</h3>
+        <button onclick="callBackendAPI('/api/catfact', 'cat-result')">Backend Call</button>
+        <button onclick="callFrontendAPI('https://catfact.ninja/fact', 'cat-result', formatCatFact)">Frontend Call</button>
+        <div id="cat-result">Click a button to learn a random cat fact</div>
+    </div>
+
+    <script>
+        // Backend API calls
+        async function callBackendAPI(endpoint, resultId) {
+            const resultDiv = document.getElementById(resultId);
+            resultDiv.innerHTML = '🔄 Loading from backend...';
+            
+            try {
+                const response = await fetch(`http://localhost:3001${endpoint}`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    resultDiv.innerHTML = `❌ Error: ${data.error}`;
+                } else {
+                    resultDiv.innerHTML = `<strong>Backend:</strong><br>${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Network Error: ${error.message}`;
+            }
+        }
+        
+        // Frontend API calls
+        async function callFrontendAPI(apiUrl, resultId, formatter) {
+            const resultDiv = document.getElementById(resultId);
+            resultDiv.innerHTML = '🔄 Loading from frontend...';
+            
+            try {
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                
+                const formattedData = formatter ? formatter(data) : data;
+                resultDiv.innerHTML = `<strong>Frontend:</strong><br>${typeof formattedData === 'string' ? formattedData : JSON.stringify(formattedData, null, 2)}`;
+            } catch (error) {
+                resultDiv.innerHTML = `❌ CORS/Network Error: ${error.message}`;
+            }
+        }
+        
+        // Formatters for frontend API responses
+        function formatWeather(data) {
+            const weather = data.current_weather;
+            return `Temperature: ${weather.temperature}°C\nWind Speed: ${weather.windspeed} km/h\nTime: ${weather.time}`;
+        }
+        
+        function formatCatFact(data) {
+            return `${data.fact}\n\nLength: ${data.length} characters`;
+        }
+    </script>
+</body>
+</html>

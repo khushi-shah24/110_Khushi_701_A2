@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Leave Application</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; }
+        .nav { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .nav a { margin-right: 15px; text-decoration: none; color: #007bff; }
+        .nav a:hover { text-decoration: underline; }
+        .form-container { background: #f5f5f5; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        textarea { height: 100px; resize: vertical; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .leave-list { margin-top: 20px; }
+        .leave-item { background: white; padding: 15px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 10px; }
+        .status { padding: 3px 8px; border-radius: 3px; font-size: 12px; }
+        .status.pending { background: #ffc107; color: #212529; }
+        .status.approved { background: #28a745; color: white; }
+        .status.rejected { background: #dc3545; color: white; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <a href="/profile">Profile</a>
+        <a href="/leave">Leave Application</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+
+    <h2>Leave Application</h2>
+    
+    <div class="form-container">
+        <h3>Apply for Leave</h3>
+        <form id="leaveForm">
+            <div class="form-group">
+                <label for="date">Date:</label>
+                <input type="date" id="date" name="date" required>
+            </div>
+            <div class="form-group">
+                <label for="reason">Reason:</label>
+                <textarea id="reason" name="reason" placeholder="Enter reason for leave..." required></textarea>
+            </div>
+            <button type="submit">Submit Application</button>
+        </form>
+        <div id="message"></div>
+    </div>
+
+    <div class="leave-list">
+        <h3>My Leave Applications</h3>
+        <div id="leaveHistory"></div>
+    </div>
+
+    <script>
+        async function loadLeaves() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/leaves', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const leaves = await response.json();
+                    const historyDiv = document.getElementById('leaveHistory');
+                    
+                    if (leaves.length === 0) {
+                        historyDiv.innerHTML = '<p>No leave applications found.</p>';
+                    } else {
+                        historyDiv.innerHTML = leaves.map(leave => `
+                            <div class="leave-item">
+                                <div><strong>Date:</strong> ${new Date(leave.date).toLocaleDateString()}</div>
+                                <div><strong>Reason:</strong> ${leave.reason}</div>
+                                <div><strong>Status:</strong> <span class="status ${leave.status}">${leave.status.toUpperCase()}</span></div>
+                                <div><strong>Applied:</strong> ${new Date(leave.createdAt).toLocaleDateString()}</div>
+                            </div>
+                        `).join('');
+                    }
+                } else {
+                    document.getElementById('leaveHistory').innerHTML = '<div class="error">Failed to load leave history</div>';
+                }
+            } catch (error) {
+                document.getElementById('leaveHistory').innerHTML = '<div class="error">Error loading leave history</div>';
+            }
+        }
+
+        document.getElementById('leaveForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const token = localStorage.getItem('token');
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            try {
+                const response = await fetch('/api/leave', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('message').innerHTML = '<div class="success">Leave application submitted successfully!</div>';
+                    document.getElementById('leaveForm').reset();
+                    loadLeaves(); // Reload leave history
+                } else {
+                    document.getElementById('message').innerHTML = `<div class="error">${result.error}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('message').innerHTML = '<div class="error">Failed to submit application</div>';
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('employee');
+            window.location.href = '/';
+        }
+
+        // Set minimum date to today
+        document.getElementById('date').min = new Date().toISOString().split('T')[0];
+        
+        loadLeaves();
+    </script>
+</body>
+</html>
